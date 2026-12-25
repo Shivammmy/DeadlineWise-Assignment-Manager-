@@ -1,0 +1,120 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct assignment {
+    char name[100];
+    char subject[50];
+    int daysLeft;
+    int completed;   
+};
+
+struct assignment *a = NULL;
+int count = 0;
+
+void clearInput(void) {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF);
+}
+
+void addassignment(void) {
+    struct assignment *temp = realloc(a, (count + 1) * sizeof(struct assignment));
+    if (temp == NULL) {
+        printf("Memory allocation failed.\n");
+        return;
+    }
+    a = temp;
+
+    printf("Enter assignment name: ");
+    scanf(" %99[^\n]", a[count].name);
+
+    printf("Enter subject: ");
+    scanf(" %49[^\n]", a[count].subject);
+
+    printf("Enter days remaining: ");
+    if (scanf("%d", &a[count].daysLeft) != 1 || a[count].daysLeft < 0) {
+        clearInput();
+        printf("Invalid number of days. Assignment not added.\n");
+        return;
+    }
+
+    a[count].completed = 0;
+    count++;
+    printf("Assignment added successfully.\n");
+}
+
+/* Displays all assignments. */
+void viewassignment(void) {
+    if (count == 0) {
+        printf("No assignments available.\n");
+        return;
+    }
+    for (int i = 0; i < count; i++) {
+        printf("\nAssignment %d\n", i + 1);
+        printf("Name: %s\n", a[i].name);
+        printf("Subject: %s\n", a[i].subject);
+        printf("Days remaining: %d\n", a[i].daysLeft);
+        printf("Status: %s\n", a[i].completed ? "Completed" : "Pending");
+    }
+}
+
+void showpriority(void) {
+    int found = 0;
+    for (int i = 0; i < count; i++) {
+        if (!a[i].completed) {
+            found = 1;
+            printf("%s - %s (%d days left)\n", a[i].name,
+                   a[i].daysLeft <= 2 ? "URGENT" : "UPCOMING", a[i].daysLeft);
+        }
+    }
+    if (!found)
+        printf("No pending assignments.\n");
+}
+
+void markcompleted(void) {
+    int number;
+    viewassignment();
+    if (count == 0) return;
+
+    printf("\nEnter assignment number to mark completed: ");
+    if (scanf("%d", &number) != 1) {
+        clearInput();
+        printf("Invalid input.\n");
+        return;
+    }
+    if (number >= 1 && number <= count) {
+        a[number - 1].completed = 1;
+        printf("Assignment marked as completed!\n");
+    } else {
+        printf("Invalid assignment number.\n");
+    }
+}
+
+int main(void) {
+    int choice;
+    do {
+        printf("\n================ DeadlineWise ================\n");
+        printf("1. Add assignment\n");
+        printf("2. View assignments\n");
+        printf("3. Check priority alerts\n");
+        printf("4. Mark assignment completed\n");
+        printf("5. Exit\n");
+        printf("Enter your choice: ");
+
+        if (scanf("%d", &choice) != 1) {
+            clearInput();
+            choice = 0;
+        }
+
+        switch (choice) {
+            case 1: addassignment(); break;
+            case 2: viewassignment(); break;
+            case 3: showpriority(); break;
+            case 4: markcompleted(); break;
+            case 5: printf("Thank you for using DeadlineWise.\n"); break;
+            default: printf("Invalid choice. Please try again.\n");
+        }
+    } while (choice != 5);
+
+    free(a);
+    return 0;
+}
