@@ -16,6 +16,12 @@ A menu-driven assignment deadline tracker written in C. It helps students keep t
 - Input handling with `scanf` and buffer clearing
 
 ## How to run
+1. Clone the repository:
+```bash
+git clone https://github.com/YOUR_USERNAME/DeadlineWise.git
+cd DeadlineWise
+```
+2. Compile and run:
 ```bash
 gcc main.c -o deadlinewise
 ./deadlinewise
